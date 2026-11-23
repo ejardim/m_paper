@@ -3,7 +3,17 @@
 # EJ
 # 20260709
 #==================================================================
-
+# Note:
+# Expected regret asks how much you lose, on average, by not
+# knowing the true scenario. It is a long-run cost of ignorance.
+# Minimax regret asks how badly you could be wrong, at most,
+# compared with the best choice in hindsight. It is a bound on
+# disappointment.
+#==================================================================
+# Robustness means performing acceptably in every scenario, which
+# is what minimax regret measures directly. Expected regret only
+# tells you about average performance under the weights you
+# assigned.
 #------------------------------------------------------------------
 # load
 #------------------------------------------------------------------
@@ -53,10 +63,11 @@ summ_metrics <- results[, {
 summ_metrics <- merge(summ_metrics, conv.dt)
 
 #------------------------------------------------------------------
-# question: most robust OM (decision) in face of misspecification (scenario)
+# question: most robust OM (om = decision) if misspecification
+# (mp = scenario)
+# use minmax
 #------------------------------------------------------------------
 
-# minmax regret (kind of)
 # regret is computed against the OM = MP situation
 summ_metrics[, `:=`(regret = l2n - l2n[om_name == mp_name]), by = .(stock, metric, mp_name)]
 summ_metrics <- summ_metrics[regret>0,]
@@ -71,17 +82,20 @@ mmr <- summ_metrics[mp_name!=om_name,
 
 regret.dt <- mmr
 
-# decision with expected (weighted mean) regret
-er <- summ_metrics[mp_name!=om_name,
-  .(e_regret = sum(regret*wt_om)),
-  by = .(stock, metric, om_name)][,
-    .(decision = om_name[which.min(e_regret)], value = min(e_regret), stat = "l2n", rq = "OM", method="expected", sensitivity="no"),
-    by = .(stock, metric)]
-
-regret.dt <- rbind(regret.dt, er)
+# # decision with expected (weighted mean) regret
+# # higher weights are used as more likely so regret is overweighted
+# # if the scenario is more likely
+# er <- summ_metrics[mp_name!=om_name,
+#   .(e_regret = sum(regret*wt_om)),
+#   by = .(stock, metric, om_name)][,
+#     .(decision = om_name[which.min(e_regret)], value = min(e_regret), stat = "l2n", rq = "OM", method="expected", sensitivity="no"),
+#     by = .(stock, metric)]
+#
+# regret.dt <- rbind(regret.dt, er)
 
 #------------------------------------------------------------------
-# question: most robust MP (decision) to potential reality (scenario)
+# question: best performant MP (decision) to potential Ms (scenario)
+# use expected regret
 #------------------------------------------------------------------
 
 # minmax regret (kind of)
@@ -91,13 +105,13 @@ summ_metrics <- summ_metrics[regret>0,]
 summ_metrics_mp <- summ_metrics
 
 # decision with min range regret
-mmr <- summ_metrics[mp_name!=om_name,
-  .(max_regret = max(regret)),
-  by = .(stock, metric, mp_name)][,
-    .(decision = mp_name[which.min(max_regret)], value = min(max_regret), stat = "l2n", rq = "MP", method="minmax", sensitivity="no"),
-    by = .(stock, metric)]
-
-regret.dt <- rbind(regret.dt, mmr)
+# mmr <- summ_metrics[mp_name!=om_name,
+#   .(max_regret = max(regret)),
+#   by = .(stock, metric, mp_name)][,
+#     .(decision = mp_name[which.min(max_regret)], value = min(max_regret), stat = "l2n", rq = "MP", method="minmax", sensitivity="no"),
+#     by = .(stock, metric)]
+#
+# regret.dt <- rbind(regret.dt, mmr)
 
 # decision with expected (weighted mean) regret
 er <- summ_metrics[mp_name!=om_name,

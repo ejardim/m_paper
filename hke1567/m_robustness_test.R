@@ -57,10 +57,10 @@ hke1567.vb <- a4aGr(
 m.c <- m(hke.stk)
 
 # age-dependent version of the Chen & Watanabe model, Chen, S., & Watanabe, S. (1989)
-mChen_sim <- FLModelSim(model=~k / (1 - exp(-k * (age - t0))),
-  params=FLPar(k=k, t0 = t0))
-m.cw <- m.c
-m.cw[] <- predict(mChen_sim, age=ages+0.5)
+# mChen_sim <- FLModelSim(model=~k / (1 - exp(-k * (age - t0))), params=FLPar(k=k, t0 = t0))
+# m.cw <- m.c
+# m.cw[] <- predict(mChen_sim, age=ages+0.5)
+load("data/chenwatanabe_m.rdata")
 
 # constant M, Then, A. Y., Hoenig, J. M., Hall, N. G., & Hewitt, D. A. (2015)
 mThen_sim <- FLModelSim(model=~4.899 * max_age^(-0.916),
@@ -102,6 +102,7 @@ dev.off()
 # Set up a4a stock assessment model #------------------------------------------------------------------
 
 fmod <- ~  s(age, k = 5)  + s(year, k = 8) + ti(age, year, k = c(5, 8))
+qmod <- list(~s(age, k=5))
 # random seed
 rs <- 001199
 # number of iters
@@ -112,7 +113,7 @@ it <- 250
 
 ## Operating model
 om.c <- hke.stk
-fit <- simulate(sca(om.c, hke.idx, fmodel=fmod), it, seed=rs, obserror=TRUE)
+fit <- simulate(sca(om.c, hke.idx, fmodel=fmod, qmodel=qmod), it, seed=rs, obserror=TRUE)
 
 # update stock
 om.c <- om.c+fit
@@ -148,7 +149,7 @@ m(stk.b)[] <- m.b
 ### call sca in parallel
 stks <- FLStocks(c=stk.c, cw=stk.cw, t=stk.t, l=stk.l, b=stk.b)
 idxs <- list(c=idx.oem, cw=idx.oem, t=idx.oem, l=idx.oem, b=idx.oem)
-fits <- scas(stks, idxs, fmodel=list(fmod), workers=cores)
+fits <- scas(stks, idxs, fmodel=list(fmod), qmodel=list(qmod), workers=cores)
 
 ### output (add om)
 output.c <- stks + fits
@@ -160,7 +161,7 @@ output.c <- FLStocks(c(output.c, FLStocks(om=om.c)))
 ## Operating model
 om.cw <- hke.stk
 m(om.cw)[] <- m.cw
-fit <- simulate(sca(om.cw, hke.idx, fmodel=fmod), it, seed=rs, obserror=TRUE)
+fit <- simulate(sca(om.cw, hke.idx, fmodel=fmod, qmodel=qmod), it, seed=rs, obserror=TRUE)
 om.cw <- om.cw+fit
 
 ## OEM
@@ -194,7 +195,7 @@ m(stk.b)[] <- m.b
 ### call sca in parallel
 stks <- FLStocks(c=stk.c, cw=stk.cw, t=stk.t, l=stk.l, b=stk.b)
 idxs <- list(c=idx.oem, cw=idx.oem, t=idx.oem, l=idx.oem, b=idx.oem)
-fits <- scas(stks, idxs, fmodel=list(fmod), workers=cores)
+fits <- scas(stks, idxs, fmodel=list(fmod), qmodel=list(qmod), workers=cores)
 
 ### output
 output.cw <- stks + fits
@@ -206,7 +207,7 @@ output.cw <- FLStocks(c(output.cw, FLStocks(om=om.cw)))
 ## Operating model
 om.t <- hke.stk
 m(om.t)[] <- m.t
-fit <- simulate(sca(om.t, hke.idx, fmodel=fmod), it, seed=rs, obserror=TRUE)
+fit <- simulate(sca(om.t, hke.idx, fmodel=fmod, qmodel=qmod), it, seed=rs, obserror=TRUE)
 
 om.t <- om.t+fit
 
@@ -241,7 +242,7 @@ m(stk.b)[] <- m.b
 ### call sca in parallel
 stks <- FLStocks(c=stk.c, cw=stk.cw, t=stk.t, l=stk.l, b=stk.b)
 idxs <- list(c=idx.oem, cw=idx.oem, t=idx.oem, l=idx.oem, b=idx.oem)
-fits <- scas(stks, idxs, fmodel=list(fmod), workers=cores)
+fits <- scas(stks, idxs, fmodel=list(fmod), qmodel=list(qmod), workers=cores)
 
 ### output
 output.t <- stks + fits
@@ -253,7 +254,7 @@ output.t <- FLStocks(c(output.t, FLStocks(om=om.t)))
 ## Operating model
 om.l <- hke.stk
 m(om.l)[] <- m.l
-fit <- simulate(sca(om.l, hke.idx, fmodel=fmod), it, seed=rs, obserror=TRUE)
+fit <- simulate(sca(om.l, hke.idx, fmodel=fmod, qmodel=qmod), it, seed=rs, obserror=TRUE)
 
 om.l <- om.l+fit
 
@@ -288,7 +289,7 @@ m(stk.b)[] <- m.b
 ### call sca in parallel
 stks <- FLStocks(c=stk.c, cw=stk.cw, t=stk.t, l=stk.l, b=stk.b)
 idxs <- list(c=idx.oem, cw=idx.oem, t=idx.oem, l=idx.oem, b=idx.oem)
-fits <- scas(stks, idxs, fmodel=list(fmod), workers=cores)
+fits <- scas(stks, idxs, fmodel=list(fmod), qmodel=list(qmod), workers=cores)
 
 ### output
 output.l <- stks + fits
@@ -300,7 +301,7 @@ output.l <- FLStocks(c(output.l, FLStocks(om=om.l)))
 ## Operating model
 om.b <- hke.stk
 m(om.b)[] <- m.b
-fit <- simulate(sca(om.b, hke.idx, fmodel=fmod), it, seed=rs, obserror=TRUE)
+fit <- simulate(sca(om.b, hke.idx, fmodel=fmod, qmodel=qmod), it, seed=rs, obserror=TRUE)
 
 om.b <- om.b+fit
 
@@ -335,7 +336,7 @@ m(stk.b)[] <- m.b
 ### call sca in parallel
 stks <- FLStocks(c=stk.c, cw=stk.cw, t=stk.t, l=stk.l, b=stk.b)
 idxs <- list(c=idx.oem, cw=idx.oem, t=idx.oem, l=idx.oem, b=idx.oem)
-fits <- scas(stks, idxs, fmodel=list(fmod), workers=cores)
+fits <- scas(stks, idxs, fmodel=list(fmod), qmodel=list(qmod), workers=cores)
 
 ### output
 output.b <- stks + fits

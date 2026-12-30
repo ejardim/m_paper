@@ -28,6 +28,9 @@ nep.idx <- readRDS("NEP_6_IDX.RDS")
 # number of cores
 cores <- 5
 
+panel_labels <- c("c" = "Current", "t" = "Then", "l" = "Lorenz", "b" = "Brodziak", "om" = "Operating Model", "Rec" = "Recruitment", "SB" = "Spawning Stock Biomass", "C" = "Catches", "F" = "Fishing mortality")
+
+
 #------------------------------------------------------------------
 # growth model and parameters
 #------------------------------------------------------------------
@@ -159,8 +162,19 @@ fits <- scas(stks, idxs, fmodel=list(fmod), qmodel=list(qmod), srmodel=list(srmo
 output.c <- stks + fits
 output.c <- FLStocks(c(output.c, FLStocks(om=om.c)))
 
+### plot
+png("om_c.png", 1000, 1000)
+plot(output.c, probs=c(0.9,0.9,0.5,0.1,0.1)) +
+  facet_grid(qname ~ stock, scales = "free_y", labeller = as_labeller(panel_labels)) +
+  labs(title = "OM: current") +
+  theme(legend.position = "none", plot.title.position = "plot", plot.title = element_text(hjust = 0.5, face = "bold")) +
+  scale_colour_manual(values = rep("grey40", 6)) +
+  scale_fill_manual(values = rep("grey60", 6))
+dev.off()
+
 #------------------------------------------------------------------
-# OM = then #------------------------------------------------------------------
+# OM = then
+#------------------------------------------------------------------
 
 ## Operating model
 om.t <- nep.stk
@@ -205,6 +219,16 @@ fits <- scas(stks, idxs, fmodel=list(fmod), qmodel=list(qmod), srmodel=list(srmo
 ### output
 output.t <- stks + fits
 output.t <- FLStocks(c(output.t, FLStocks(om=om.t)))
+
+### plot
+png("om_t.png", 1000, 1000)
+plot(output.t, probs=c(0.9,0.9,0.5,0.1,0.1)) +
+  facet_grid(qname ~ stock, scales = "free_y", labeller = as_labeller(panel_labels)) +
+  labs(title = "OM: Then") +
+  theme(legend.position = "none", plot.title.position = "plot", plot.title = element_text(hjust = 0.5, face = "bold")) +
+  scale_colour_manual(values = rep("grey40", 6)) +
+  scale_fill_manual(values = rep("grey60", 6))
+dev.off()
 
 #------------------------------------------------------------------
 # OM = lorenz #------------------------------------------------------------------
@@ -253,6 +277,16 @@ fits <- scas(stks, idxs, fmodel=list(fmod), qmodel=list(qmod), srmodel = list(sr
 output.l <- stks + fits
 output.l <- FLStocks(c(output.l, FLStocks(om=om.l)))
 
+### plot
+png("om_l.png", 1000, 1000)
+plot(output.l, probs=c(0.9,0.9,0.5,0.1,0.1)) +
+  facet_grid(qname ~ stock, scales = "free_y", labeller = as_labeller(panel_labels)) +
+  labs(title = "OM: Lorenz") +
+  theme(legend.position = "none", plot.title.position = "plot", plot.title = element_text(hjust = 0.5, face = "bold")) +
+  scale_colour_manual(values = rep("grey40", 6)) +
+  scale_fill_manual(values = rep("grey60", 6))
+dev.off()
+
 #------------------------------------------------------------------
 # OM = brodziak #------------------------------------------------------------------
 
@@ -300,31 +334,15 @@ fits <- scas(stks, idxs, fmodel=list(fmod), qmodel=list(qmod), srmodel = list(sr
 output.b <- stks + fits
 output.b <- FLStocks(c(output.b, FLStocks(om=om.b)))
 
-#------------------------------------------------------------------
-# Plots of scenarios
-#------------------------------------------------------------------
-
-panel_labels <- c("c" = "Current", "t" = "Then", "l" = "Lorenz", "b" = "Brodziak", "om" = "Operating Model", "Rec" = "Recruitment", "SB" = "Spawning Stock Biomass", "C" = "Catches", "F" = "Fishing mortality")
-
-plot(output.c, probs=c(0.9,0.9,0.5,0.1,0.1)) +
-  facet_grid(qname ~ stock, scales = "free_y", labeller = as_labeller(panel_labels)) +
-  theme(legend.position = "none")
-
-# plot(output.cw, probs=c(0.9,0.9,0.5,0.1,0.1)) +
-#   facet_grid(qname ~ stock, scales = "free_y", labeller = as_labeller(panel_labels)) +
-#   theme(legend.position = "none")
-
-plot(output.t, probs=c(0.9,0.9,0.5,0.1,0.1)) +
-  facet_grid(qname ~ stock, scales = "free_y", labeller = as_labeller(panel_labels)) +
-  theme(legend.position = "none")
-
-plot(output.l, probs=c(0.9,0.9,0.5,0.1,0.1)) +
-  facet_grid(qname ~ stock, scales = "free_y", labeller = as_labeller(panel_labels)) +
-  theme(legend.position = "none")
-
+### plot
+png("om_b.png", 1000, 1000)
 plot(output.b, probs=c(0.9,0.9,0.5,0.1,0.1)) +
   facet_grid(qname ~ stock, scales = "free_y", labeller = as_labeller(panel_labels)) +
-  theme(legend.position = "none")
+  labs(title = "OM: Brodziak") +
+  theme(legend.position = "none", plot.title.position = "plot", plot.title = element_text(hjust = 0.5, face = "bold")) +
+  scale_colour_manual(values = rep("grey40", 6)) +
+  scale_fill_manual(values = rep("grey60", 6))
+dev.off()
 
 #------------------------------------------------------------------
 # Check
@@ -372,126 +390,15 @@ checksd.df <- with(df0, tapply(data, list(om,metric), sd))
 checkmax.df <- with(df0, tapply(data, list(om,metric), max))
 checkmin.df <- with(df0, tapply(data, list(om,metric), min))
 
-
 kable(checkbar.df, digit=3, caption="Mean ratio between EM of OM and OM metrics")
-
 kable(checksd.df, digit=3, caption="Standard deviation of ratio between EM of OM and OM metrics")
-
 kable(checkmax.df, digit=3, caption="Max ratio between EM of OM and OM metrics")
-
 kable(checkmin.df, digit=3, caption="Min ratio between EM of OM and OM metrics")
 
 #------------------------------------------------------------------
-# Results and tables
-#------------------------------------------------------------------
-
-output.all <- list("Current" = output.c[c("t","l","b","om")],
-  "Then"= output.t[c("c", "l","b","om")],
-  "Lorenz"= output.l[c("c",  "t","b","om")],
-  "Brodziak"= output.b[c("c",  "t","l","om")]
-  )
-
-lst0 <- lapply(output.all, function(x){
-  # This is not the most efficient code ...
-  obj0 <- lapply(x, rec)
-  obj0 <- as.data.frame(obj0)
-  obj0$om <- obj0[obj0$qname=="om","data"]
-  #rec=with(subset(obj0, obj0$qname!="om"), sqrt(mean(data-om)^2))
-  # try relative error?
-  rec <- with(subset(obj0, obj0$qname!="om"), mad(data-om))
-
-  obj0 <- lapply(x, ssb)
-  obj0 <- as.data.frame(obj0)
-  obj0$om <- obj0[obj0$qname=="om","data"]
-  #ssb=with(subset(obj0, obj0$qname!="om"), sqrt(mean((data-om)^2))
-  ssb <- with(subset(obj0, obj0$qname!="om"), mad(data-om))
-
-  obj0 <- lapply(x, fbar)
-  obj0 <- as.data.frame(obj0)
-  obj0$om <- obj0[obj0$qname=="om","data"]
-  #fbar=with(subset(obj0, obj0$qname!="om"), sqrt(mean((data-om)^2))
-  fbar <- with(subset(obj0, obj0$qname!="om"), mad(data-om))
-
-  c(rec, ssb, fbar)
-})
-
-results_om <- do.call(cbind, lst0)
-results_om[] <- t(apply(results_om, 1, function(x) x/max(x)))
-rownames(results_om) <- c("recruitment", "ssb", "f")
-
-
-kable(results_om, digit=2, caption="MAD for each OM divided my the maximum to simplify the comparison")
-
-#------------------------------------------------------------------
-# Results and tables (alternative)
+# Save
 #------------------------------------------------------------------
 
 output.all <- list("Current" = output.c, "Then" = output.t, "Lorenz" = output.l, "Brodziak"= output.b)
-
-lst0 <- lapply(output.all, function(x){
-
-  obj0 <- lapply(x, rec)
-  obj0 <- as.data.frame(obj0)
-  obj0$om <- obj0[obj0$qname=="om","data"]
-  rec <- subset(obj0, obj0$qname!="om")
-  rec$metric <- "R"
-
-  obj0 <- lapply(x, ssb)
-  obj0 <- as.data.frame(obj0)
-  obj0$om <- obj0[obj0$qname=="om","data"]
-  b <- subset(obj0, obj0$qname!="om")
-  b$metric <- "B"
-
-  obj0 <- lapply(x, fbar)
-  obj0 <- as.data.frame(obj0)
-  obj0$om <- obj0[obj0$qname=="om","data"]
-  f <- subset(obj0, obj0$qname!="om")
-  f$metric <- "F"
-
-  obj0 <- lapply(x, function(y){
-		fbar(y)[,"2023"]/refpts(brp(FLBRP(y)))["spr.30","harvest"]
-	})
-  obj0 <- as.data.frame(obj0)
-  obj0$om <- obj0[obj0$qname=="om","data"]
-  s <- subset(obj0, obj0$qname!="om")
-  s$metric <- "S"
-
-  rbind(rec,b,f,s)
-})
-
-# build dataframe with results, needs check if code above changes
-v0 <- rep(names(lst0), c(lapply(lst0, nrow)))
-results.df <- do.call(rbind, lst0)
-results.df$om_name <- v0
-results.df <- results.df[,-c(3,4,5)]
-names(results.df)[c(4,5)] <- c("mp","mp_name")
-levels(results.df$mp_name) <- c("Current", "Then", "Lorenz", "Brodziak", "OM")
-results.df$mp_name <- as.character(results.df$mp_name)
-
-pab <- function(x, y, ...) {
-    # Plot the points
-    panel.xyplot(x, y, ...)
-
-    # Add the abline (a=0, b=1)
-    panel.abline(a = 0, b = 1, lty = 2, lwd=2, col = "red")
-}
-
-png("recruiment.png", 1000, 1000)
-xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="R"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Recruitment")
-dev.off()
-
-png("ssb.png", 1000, 1000)
-xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="B"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="SSB")
-dev.off()
-
-png("fishingmortality.png", 1000, 1000)
-xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="F"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Fishing mortality")
-dev.off()
-
-png("exploitation.png", 1000, 1000)
-xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="S"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Exploitation levels (F/Fmsy)")
-dev.off()
-
-# kobe quadrant?
 
 save(checkbar.df,checkmax.df,checkmin.df,checksd.df,m.b,m.c,m.l,m.t,output.all, file="results.RData")

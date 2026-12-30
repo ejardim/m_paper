@@ -62,6 +62,11 @@ summ_metrics <- merge(summ_metrics, conv.dt)
 summ_metrics[mp_name!=om_name, `:=`(regret_mp = l2n - min(l2n)), by = .(stock, metric, mp_name)]
 summ_metrics[mp_name!=om_name, `:=`(regret_om = l2n - min(l2n)), by = .(stock, metric, om_name)]
 
+# check self replication bias, cases with abs(bias)>0.1 should be removed!?
+check_bias <- summ_metrics[mp_name==om_name,
+  .(bias = mean(med)),
+  by = .(stock, metric, om_name, mp_name)]
+
 #------------------------------------------------------------------
 # question: most robust OM (om = decision) if misspecification
 # (mp = scenario)
@@ -95,7 +100,9 @@ regret.dt <- rbind(regret.dt, er)
 # save
 #------------------------------------------------------------------
 
-save(regret.dt, summ_metrics, file="regret_bymetric.RData")
+save(regret.dt, summ_metrics, check.bias file="regret_bymetric.RData")
 write.csv(regret.dt, file="regret_bymetric.csv")
+write.csv(summ_metrics, file="summ_metrics.csv")
+write.csv(check_bias, file="check_bias.csv")
 
 #dcast(summ_metrics[mp_name!=om_name & stock == "hke1567" & metric == "F"], om_name ~ mp_name, value.var = "l2n")

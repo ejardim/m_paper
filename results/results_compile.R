@@ -12,6 +12,14 @@ library(FLa4a)
 library(data.table)
 library(FLBRP)
 
+pab <- function(x, y, ...) {
+    # Plot the points
+    panel.xyplot(x, y, ...)
+
+    # Add the abline (a=0, b=1)
+    panel.abline(a = 0, b = 1, lty = 2, lwd=2, col = "red")
+}
+
 #------------------------------------------------------------------
 # hke17
 #------------------------------------------------------------------
@@ -64,6 +72,23 @@ names(results.df)[c(4,5)] <- c("mp","mp_name")
 levels(results.df$mp_name) <- c("Current","ChenWatanabe", "Then", "Lorenz", "Brodziak", "OM")
 results.df$mp_name <- as.character(results.df$mp_name)
 results.df$stock <- "hke1567"
+
+png("recruiment_hke1567.png", 1000, 1000)
+xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="R"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Recruitment")
+dev.off()
+
+png("ssb_hke1567.png", 1000, 1000)
+xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="B"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="SSB")
+dev.off()
+
+png("fishingmortality_hke1567.png", 1000, 1000)
+xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="F"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Fishing mortality")
+dev.off()
+
+png("exploitation_hke1567.png", 1000, 1000)
+xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="S"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Exploitation levels (F/Fmsy)")
+dev.off()
+
 results <- data.table(results.df)
 dt0 <- results[year %between% c(2021, 2023),
                .(om = median(om, na.rm = TRUE), mp = median(mp, na.rm = TRUE)),
@@ -122,6 +147,23 @@ names(results.df)[c(4,5)] <- c("mp","mp_name")
 levels(results.df$mp_name) <- c("Current", "Then", "Lorenz", "Brodziak", "OM")
 results.df$mp_name <- as.character(results.df$mp_name)
 results.df$stock <- "nep06"
+
+png("recruiment_nep06.png", 1000, 1000)
+xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="R"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Recruitment")
+dev.off()
+
+png("ssb_nep06.png", 1000, 1000)
+xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="B"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="SSB")
+dev.off()
+
+png("fishingmortality_nep06.png", 1000, 1000)
+xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="F"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Fishing mortality")
+dev.off()
+
+png("exploitation_nep06.png", 1000, 1000)
+xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="S"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Exploitation levels (F/Fmsy)")
+dev.off()
+
 dt0 <- data.table(results.df)
 dt0 <- dt0[year %between% c(2022, 2024),
                .(om = median(om, na.rm = TRUE), mp = median(mp, na.rm = TRUE)),
@@ -181,6 +223,23 @@ names(results.df)[c(4,5)] <- c("mp","mp_name")
 levels(results.df$mp_name) <- c("Current", "Charnov", "Then", "Lorenz", "Brodziak", "OM")
 results.df$mp_name <- as.character(results.df$mp_name)
 results.df$stock <- "pil8c9a"
+
+png("recruiment_pil8c9a.png", 1000, 1000)
+xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="R"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Recruitment")
+dev.off()
+
+png("ssb_pil8c9a.png", 1000, 1000)
+xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="B"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="SSB")
+dev.off()
+
+png("fishingmortality_pil8c9a.png", 1000, 1000)
+xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="F"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Fishing mortality")
+dev.off()
+
+png("exploitation_pil8c9a.png", 1000, 1000)
+xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="S"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Exploitation levels (F/Fmsy)")
+dev.off()
+
 dt0 <- data.table(results.df)
 dt0 <- dt0[year %between% c(2023, 2025),
                .(om = median(om, na.rm = TRUE), mp = median(mp, na.rm = TRUE)),

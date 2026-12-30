@@ -85,8 +85,8 @@ png("fishingmortality_hke1567.png", 1000, 1000)
 xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="F"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Fishing mortality")
 dev.off()
 
-png("exploitation_hke1567.png", 1000, 1000)
-xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="S"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Exploitation levels (F/Fmsy)")
+png("overfished_hke1567.png", 1000, 1000)
+xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="S"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Overfished levels (B/SPR20%)")
 dev.off()
 
 results <- data.table(results.df)
@@ -160,8 +160,8 @@ png("fishingmortality_nep06.png", 1000, 1000)
 xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="F"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Fishing mortality")
 dev.off()
 
-png("exploitation_nep06.png", 1000, 1000)
-xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="S"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Exploitation levels (F/Fmsy)")
+png("overfished_nep06.png", 1000, 1000)
+xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="S"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Overfished levels (F/Fmsy)")
 dev.off()
 
 dt0 <- data.table(results.df)
@@ -236,8 +236,8 @@ png("fishingmortality_pil8c9a.png", 1000, 1000)
 xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="F"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Fishing mortality")
 dev.off()
 
-png("exploitation_pil8c9a.png", 1000, 1000)
-xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="S"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Exploitation levels (F/Fmsy)")
+png("overfished_pil8c9a.png", 1000, 1000)
+xyplot(mp~om|mp_name*om_name, data=subset(results.df, metric=="S"), panel=pab, scales="free", pch=19, cex=0.3, col="gray50", as.table=TRUE, main="Overfished levels (F/Fmsy)")
 dev.off()
 
 dt0 <- data.table(results.df)

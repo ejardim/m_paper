@@ -27,17 +27,9 @@ load("results_dt.rda")
 #------------------------------------------------------------------
 
 conv.dt <- results[metric=="F",.(conv = 1 - mean(is.na(mp))), by = .(om_name, mp_name, stock)]
-# sum across MPs for a OM = 1 (OM is decision)
-conv.dt[, wt_om := conv / sum(conv), by = .(stock, om_name)]
-# sum across OMs for a MP = 1 (MP is decision)
-conv.dt[, wt_mp := conv / sum(conv), by = .(stock, mp_name)]
-
 # remove non-convergence
 to_remove <- results[metric == "F" & is.na(mp), .(iter, mp_name, om_name, stock)]
 results <- results[!to_remove, on = .(iter, mp_name, om_name, stock)]
-
-# remove metric S, difficult to compute automatically
-results <- results[metric!="S"]
 
 #------------------------------------------------------------------
 # stats to compute regret
@@ -89,7 +81,7 @@ regret.dt <- mmr
 
 # decision with expected (weighted mean) regret
 er <- summ_metrics[mp_name!=om_name,
-  .(e_regret = sum(regret_om*wt_mp)),
+  .(e_regret = mean(regret_om)),
   by = .(stock, metric, mp_name)][,
     .(decision = mp_name[which.min(e_regret)], value = min(e_regret), stat = "l2n", rq = "MP", method="expected"),
     by = .(stock, metric)]
@@ -100,7 +92,7 @@ regret.dt <- rbind(regret.dt, er)
 # save
 #------------------------------------------------------------------
 
-save(regret.dt, summ_metrics, check.bias file="regret_bymetric.RData")
+save(regret.dt, summ_metrics, check_bias, file="regret_bymetric.RData")
 write.csv(regret.dt, file="regret_bymetric.csv")
 write.csv(summ_metrics, file="summ_metrics.csv")
 write.csv(check_bias, file="check_bias.csv")
